@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Subha Vivah: Ultimate Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #c02942; /* Deep Red */
+            --primary-dark: #8b0000;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --bg: #fffbfb;
+            --text: #333;
+            --card-bg: #ffffff;
+            --success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 90px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 40px 20px 60px 20px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(139, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative Pattern overlay */
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            margin: 0;
+            font-size: 32px;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            margin-top: 8px;
+            color: var(--gold-light);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Progress Bar */
+        .status-card {
+            background: white;
+            width: 85%;
+            margin: -35px auto 20px auto;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(192, 41, 66, 0.1);
+            text-align: center;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .progress-container {
+            background: #eee;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--gold), #b8860b);
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .tab-chip {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            background: white;
+            color: #666;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .tab-chip.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(192, 41, 66, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Content Area */
+        .content-section {
+            display: none;
+            padding: 0 20px;
+            animation: slideUp 0.4s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Accordion / Category */
+        .category-header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            cursor: pointer;
+            border-left: 5px solid var(--gold);
+        }
+
+        .category-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .category-header i {
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .category-header.open i {
+            transform: rotate(180deg);
+        }
+
+        .checklist-group {
+            display: none;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .checklist-group.open {
+            display: block;
+        }
+
+        /* Checklist Items */
+        .task-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            transition: all 0.2s;
+            border: 1px solid #f0f0f0;
+        }
+
+        .task-item.checked {
+            background: #f9f9f9;
+            opacity: 0.7;
+        }
+
+        .checkbox-custom {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            margin-right: 15px;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .task-item.checked .checkbox-custom {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-custom i {
+            color: white;
+            font-size: 12px;
+            display: none;
+        }
+
+        .task-item.checked .checkbox-custom i {
+            display: block;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .task-item.checked .task-title {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .task-detail {
+            font-size: 12px;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: #999;
+            gap: 5px;
+            width: 33%;
+        }
+
+        .nav-btn i {
+            font-size: 20px;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        .reset-link {
+            text-align: center;
+            display: block;
+            margin: 30px;
+            color: #999;
+            font-size: 12px;
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Subha Vivah</h1>
+        <div class="subtitle">Complete Nepali Wedding Planner</div>
+    </header>
+
+    <div class="status-card">
+        <span class="progress-label" id="progress-text">0% Completed</span>
+        <div class="progress-container">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <!-- Tabs Content -->
+
+    <!-- 1. VENDORS & LOGISTICS (JOINT) -->
+    <div id="view-joint" class="content-section active">
+        
+        <!-- Pandit & Rituals -->
+        <div class="category-header" onclick="toggleGroup('joint-pandit', this)">
+            <h3 class="category-title">Pandit & Rituals</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="joint-pandit" class="checklist-group"></div>
+
+        <!-- Venue & Decor -->
+        <div class="category-header" onclick="toggleGroup('joint-venue', this)">
+            <h3 class="category-title">Venue & Decor</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="joint-venue" class="checklist-group"></div>
+
+        <!-- Food & Drinks -->
+        <div class="category-header" onclick="toggleGroup('joint-food', this)">
+            <h3 class="category-title">Food & Menu (Bhoj)</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="joint-food" class="checklist-group"></div>
+
+        <!-- Media -->
+        <div class="category-header" onclick="toggleGroup('joint-media', this)">
+            <h3 class="category-title">Photo & Video</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="joint-media" class="checklist-group"></div>
+    </div>
+
+    <!-- 2. BRIDE -->
+    <div id="view-bride" class="content-section">
+        
+        <!-- Mehendi -->
+        <div class="category-header" onclick="toggleGroup('bride-mehendi', this)">
+            <h3 class="category-title">Mehendi Ceremony</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="bride-mehendi" class="checklist-group"></div>
+
+        <!-- Wedding Day Look -->
+        <div class="category-header" onclick="toggleGroup('bride-wedding', this)">
+            <h3 class="category-title">Wedding Day Look</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="bride-wedding" class="checklist-group"></div>
+
+        <!-- Bridesmaids -->
+        <div class="category-header" onclick="toggleGroup('bride-squad', this)">
+            <h3 class="category-title">Bridesmaids & Friends</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="bride-squad" class="checklist-group"></div>
+
+        <!-- Reception -->
+        <div class="category-header" onclick="toggleGroup('bride-reception', this)">
+            <h3 class="category-title">Bridal Reception</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="bride-reception" class="checklist-group"></div>
+    </div>
+
+    <!-- 3. GROOM -->
+    <div id="view-groom" class="content-section">
+        
+        <!-- Wedding Attire -->
+        <div class="category-header" onclick="toggleGroup('groom-attire', this)">
+            <h3 class="category-title">Wedding Attire</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="groom-attire" class="checklist-group"></div>
+
+        <!-- Janti -->
+        <div class="category-header" onclick="toggleGroup('groom-janti', this)">
+            <h3 class="category-title">Janti & Logistics</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="groom-janti" class="checklist-group"></div>
+
+        <!-- Reception -->
+        <div class="category-header" onclick="toggleGroup('groom-reception', this)">
+            <h3 class="category-title">Groom's Reception</h3>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div id="groom-reception" class="checklist-group"></div>
+    </div>
+
+    <div onclick="resetAll()" class="reset-link">Reset Checklist</div>
+
+    <!-- Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('joint', this)">
+            <i class="fas fa-handshake"></i>
+            Logistics
+        </button>
+        <button class="nav-btn" onclick="switchTab('bride', this)">
+            <i class="fas fa-female"></i>
+            Bride
+        </button>
+        <button class="nav-btn" onclick="switchTab('groom', this)">
+            <i class="fas fa-male"></i>
+            Groom
+        </button>
+    </div>
+
+    <script>
+        /* --- DATA --- */
+        const checklistData = {
+            'joint-pandit': [
+                { t: "Book Pandit Jee", d: "Confirm availability for all dates" },
+                { t: "Finalize Saait (Time)", d: "Get precise time for Swayambar & Kanyadan" },
+                { t: "Get Puja Samagri List", d: "Ask Pandit for the full shopping list" },
+                { t: "Buy Puja Samagri", d: "Visit Ason/Indrachowk for bulk purchase" },
+                { t: "Dakshina Preparation", d: "Prepare envelopes with cash" }
+            ],
+            'joint-venue': [
+                { t: "Book Party Palace/Venue", d: "For Wedding & Reception" },
+                { t: "Mandap Design", d: "Select flowers and structure type" },
+                { t: "Seating Arrangement", d: "Plan for family, elderly, and guests" },
+                { t: "Lighting & Generator", d: "Ensure backup power is available" },
+                { t: "Stage Decor", d: "Sofa, backdrop flowers, carpets" }
+            ],
+            'joint-food': [
+                { t: "Finalize Menu", d: "Starter, Main Course, Desert" },
+                { t: "Food Tasting", d: "Check quality of Mutton, Pulao, Paneer" },
+                { t: "Drinks Bar Setup", d: "Whisky, Beer, Soft drinks, Water bottles" },
+                { t: "Estimate Plate Count", d: "Provide guarantee number to caterer" },
+                { t: "Sweet Table", d: "Lalmohan, Jalebi, Rasbari section" }
+            ],
+            'joint-media': [
+                { t: "Book Photographer", d: "Candid + Traditional team" },
+                { t: "Book Videographer", d: "Highlight reel + Full documentation" },
+                { t: "Pre-Wedding Shoot", d: "Select location and outfits" },
+                { t: "Drone Photography", d: "Check if venue allows drones" },
+                { t: "Live Broadcast", d: "Zoom link for family abroad?" }
+            ],
+            
+            // BRIDE SPECIFIC
+            'bride-mehendi': [
+                { t: "Mehendi Outfit", d: "Green/Yellow Lehenga or Kurta" },
+                { t: "Book Henna Artist", d: "For bride and family members" },
+                { t: "Floral Jewelry", d: "Earrings and Maang Tikka" },
+                { t: "Dance Practice", d: "Prepare songs for Sangeet" },
+                { t: "Return Gifts", d: "Bangles or small gifts for guests" }
+            ],
+            'bride-wedding': [
+                { t: "Red Wedding Outfit", d: "Saree or Lehenga (Final Fitting)" },
+                { t: "Gold Jewelry", d: "Tilhari, Rani Haar, Chura, Maang Tikka" },
+                { t: "Book Makeup Artist", d: "Trial session recommended" },
+                { t: "Accessories", d: "Heels, Bag, Safety pins, Hair accessories" },
+                { t: "Emergency Kit", d: "Tissues, lipstick, glue, painkiller" }
+            ],
+            'bride-squad': [
+                { t: "Bridesmaid Outfits", d: "Coordinate colors (e.g., Pink Sarees)" },
+                { t: "Juta Lukai Strategy", d: "Plan the shoe stealing negotiation" },
+                { t: "Assign Duties", d: "Who holds the phone/touchup kit?" }
+            ],
+            'bride-reception': [
+                { t: "Reception Gown/Saree", d: "Something easier to walk in" },
+                { t: "Reception Makeup", d: "Change look for evening" },
+                { t: "Entrance Song", d: "Select track for couple entry" }
+            ],
+
+            // GROOM SPECIFIC
+            'groom-attire': [
+                { t: "Daura Suruwal", d: "Fabric selection and tailoring" },
+                { t: "Dhaka Topi & Shoes", d: "Match with outfit" },
+                { t: "Khukuri", d: "Ceremonial Khukuri for waist" },
+                { t: "Watch & Accessories", d: "Cufflinks, gold chain if wearing suit" }
+            ],
+            'groom-janti': [
+                { t: "Janti Transport", d: "Decorated Car & Bus for guests" },
+                { t: "Panche Baja / Band", d: "Book band for procession" },
+                { t: "Sahali / Best Man", d: "Assign someone to manage cash/schedule" },
+                { t: "Fireworks/Crackers", d: "If allowed at venue" }
+            ],
+            'groom-reception': [
+                { t: "Reception Suit", d: "Tuxedo or Formal Suit" },
+                { t: "Ghar Bhitraune Prep", d: "Diyo, Kalash at front door" },
+                { t: "Alcohol Management", d: "Assign someone to watch the bar stock" },
+                { t: "Return Gifts", d: "Saugat for Bride's family" }
+            ]
+        };
+
+        /* --- APP LOGIC --- */
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderLists();
+            updateProgress();
+            
+            // Open first accordion in each tab by default
+            const firstHeaders = document.querySelectorAll('.content-section');
+            firstHeaders.forEach(section => {
+                const first = section.querySelector('.checklist-group');
+                if(first) first.classList.add('open');
+                const firstHead = section.querySelector('.category-header');
+                if(firstHead) firstHead.classList.add('open');
+            });
+        });
+
+        function renderLists() {
+            for (const [key, items] of Object.entries(checklistData)) {
+                const container = document.getElementById(key);
+                if (!container) continue;
+
+                container.innerHTML = items.map((item, index) => {
+                    const id = `${key}-${index}`;
+                    const isChecked = localStorage.getItem(id) === 'true';
+                    
+                    return `
+                        <div class="task-item ${isChecked ? 'checked' : ''}" onclick="toggleTask('${id}', this)">
+                            <div class="checkbox-custom">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="task-content">
+                                <div class="task-title">${item.t}</div>
+                                <div class="task-detail">${item.d}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function toggleTask(id, element) {
+            const isChecked = element.classList.contains('checked');
+            
+            if (isChecked) {
+                element.classList.remove('checked');
+                localStorage.setItem(id, 'false');
+            } else {
+                element.classList.add('checked');
+                localStorage.setItem(id, 'true');
+            }
+            
+            // Haptic feedback if available on mobile
+            if (navigator.vibrate) navigator.vibrate(10);
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let total = 0;
+            let checked = 0;
+
+            for (const [key, items] of Object.entries(checklistData)) {
+                items.forEach((item, index) => {
+                    total++;
+                    const id = `${key}-${index}`;
+                    if (localStorage.getItem(id) === 'true') checked++;
+                });
+            }
+
+            const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${percent}% Completed`;
+        }
+
+        function switchTab(tabId, btnElement) {
+            // Hide all views
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            // Show selected view
+            document.getElementById(`view-${tabId}`).classList.add('active');
+
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            window.scrollTo(0,0);
+        }
+
+        function toggleGroup(groupId, headerElement) {
+            const group = document.getElementById(groupId);
+            group.classList.toggle('open');
+            headerElement.classList.toggle('open');
+        }
+
+        function resetAll() {
+            if(confirm("Start over? This will clear all checked items.")) {
+                localStorage.clear();
+                renderLists();
+                updateProgress();
+            }
+        }
+    </script>
+</body>
+</html>
